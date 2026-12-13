@@ -105,7 +105,8 @@ RUN mkdir -p \
         bootstrap/cache \
         /data/caddy \
         /config/caddy \
-    && chown -R www-data:www-data storage bootstrap/cache /data/caddy /config/caddy
+    && chown -R www-data:www-data storage bootstrap/cache /data/caddy /config/caddy \
+    && usermod -s /bin/bash www-data
 
 USER www-data
 

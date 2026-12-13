@@ -17,6 +17,7 @@ x-app-prod: &app-prod
         REDIS_CLIENT: phpredis
         REDIS_HOST: redis
         REDIS_PORT: 6379
+        REDIS_PASSWORD: ${REDIS_PASSWORD:?REDIS_PASSWORD is required}
         SCOUT_DRIVER: meilisearch
         MEILISEARCH_HOST: http://meilisearch:7700
     volumes:
