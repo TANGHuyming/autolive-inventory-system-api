@@ -28,6 +28,7 @@ class EmployeeRequest extends FormRequest
             "email" => "required|max:255|email|string",
             "telephone" => "required|string|max:20",
             "password" => "required|string|max:255",
+            "role_id" => "nullable|exists:roles,id|integer",
         ];
     }
 }

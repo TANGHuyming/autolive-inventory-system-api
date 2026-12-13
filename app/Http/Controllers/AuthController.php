@@ -64,6 +64,7 @@ class AuthController extends Controller
                     "email" => $validated["email"],
                     "password" => Hash::make($validated["password"]),
                     "telephone" => $validated["telephone"],
+                    "role_id" => $validated["role"] ?? 3,
                 ]);
 
                 Cache::tags(["employees"])->flush();

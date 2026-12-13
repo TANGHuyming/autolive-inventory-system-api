@@ -31,6 +31,7 @@ class UpdateEmployeeRequest extends FormRequest
             "password" => "nullable|string|max:255",
             "avatar" => ['nullable', 'file', "max:5120", "mimes:jpg,jpeg,png,avif"],
             "method" => ['required', 'string', 'in:PUT,PATCH'],
+            "role_id" => ['nullable', 'exists:roles,id', 'integer'],
         ];
     }
 }

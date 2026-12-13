@@ -152,7 +152,10 @@ class EmployeeController extends Controller
                 }
 
                 $employee->update(
-                    $validated,
+                    [
+                        ...$validated,
+                        "role_id" => $validated["role_id"] ?? $employee->role_id,
+                    ]
                 );
 
                 Cache::tags(["employees"])->flush();
@@ -174,7 +177,6 @@ class EmployeeController extends Controller
                 "message" => "Internal server error",
             ]);
         }
-
     }
 
     /**

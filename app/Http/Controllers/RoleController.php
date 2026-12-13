@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use App\Http\Requests\RoleRequest;
 use App\Models\Role;
+use App\Http\Resources\RoleResource;
 
 class RoleController extends Controller
 {
@@ -26,7 +27,7 @@ class RoleController extends Controller
 
         return response()->json([
             "success" => true,
-            "data" => $roles->get(),
+            "data" => RoleResource::collection($roles->get()),
             "message" => "Roles retrieved successfully",
         ]);
     }
@@ -43,7 +44,7 @@ class RoleController extends Controller
 
         return response()->json([
             "success" => true,
-            "data" => $newRole,
+            "data" => new RoleResource($newRole),
             "message" => "New role created",
         ]);
     }
@@ -56,7 +57,7 @@ class RoleController extends Controller
         //
         return response()->json([
             "success" => true,
-            "data" => $role,
+            "data" => new RoleResource($role),
             "message" => $role->description,
         ]);
     }

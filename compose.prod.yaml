@@ -1,4 +1,4 @@
-name: autolive-prod
+name: autolive-inventory-system-prod
 
 x-app-prod: &app-prod
     build:
@@ -29,12 +29,10 @@ x-app-prod: &app-prod
             condition: service_healthy
         meilisearch:
             condition: service_healthy
-        migrate:
-            condition: service_completed_successfully
     restart: always
 
 services:
-    frontend:
+    autolive-inventory-system-frontend:
         build:
             context: ${FRONTEND_CONTEXT:-../autolive-inventory-system}
             dockerfile: Dockerfile
@@ -46,16 +44,8 @@ services:
         ports:
             - '127.0.0.1:${FRONTEND_PORT:-8080}:8080'
         depends_on:
-            app:
+            autolive-inventory-system-backend:
                 condition: service_healthy
-        restart: always
-
-    cloudflared:
-        image: cloudflare/cloudflared:latest
-        command: ['tunnel', '--no-autoupdate', 'run', '--token', '${CLOUDFLARE_TUNNEL_TOKEN:?CLOUDFLARE_TUNNEL_TOKEN is required}']
-        depends_on:
-            frontend:
-                condition: service_started
         restart: always
 
     migrate:
@@ -77,7 +67,15 @@ services:
             disable: true
         restart: 'no'
 
-    app:
+    cloudflared:
+        image: cloudflare/cloudflared:latest
+        command: ['tunnel', '--no-autoupdate', 'run', '--token', '${CLOUDFLARE_TUNNEL_TOKEN:?CLOUDFLARE_TUNNEL_TOKEN is required}']
+        depends_on:
+            autolive-inventory-system-frontend:
+                condition: service_started
+        restart: always
+
+    autolive-inventory-system-backend:
         <<: *app-prod
         ports:
             - '127.0.0.1:${APP_PORT:-8000}:8000'
@@ -87,12 +85,6 @@ services:
         command: ['php', 'artisan', 'queue:work', '--tries=3', '--timeout=90', '--max-time=3600']
         healthcheck:
             disable: true
-
-    # scheduler:
-    #     <<: *app-prod
-    #     command: ['php', 'artisan', 'schedule:work']
-    #     healthcheck:
-    #         disable: true
 
     postgres:
         image: postgres:17-alpine
