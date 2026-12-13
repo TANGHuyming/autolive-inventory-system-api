@@ -68,8 +68,8 @@ class InventoryService
                     'nameEn' => $item['nameEn'],
                     'nameKh' => $item['nameKh'] ?? null,
                     'code' => $item['code'],
-                    'buying_price' => $item['buyingPrice'],
-                    'selling_price' => $item['sellingPrice'],
+                    'buying_price' => $item['buying_price'] ?? 0,
+                    'selling_price' => $item['selling_price'] ?? 0,
                 ]);
 
                 foreach ($this->resolveYears($item['yearRange'], $item['model'], $item['make']) as $year) {

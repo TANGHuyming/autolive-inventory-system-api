@@ -3,15 +3,14 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\EmployeeRequest;
+use App\Http\Requests\CreateEmployeeRequest;
 use App\Http\Resources\EmployeeResource;
 use App\Services\AuthService;
 use Illuminate\Http\Request;
 
 class AuthController extends Controller
 {
-    public function __construct(private readonly AuthService $authService)
-    {
-    }
+    public function __construct(private readonly AuthService $authService) {}
 
     public function login(Request $request)
     {
@@ -39,7 +38,7 @@ class AuthController extends Controller
         }
     }
 
-    public function register(EmployeeRequest $request)
+    public function register(CreateEmployeeRequest $request)
     {
         try {
             $createdEmployee = $this->authService->register($request->validated());
