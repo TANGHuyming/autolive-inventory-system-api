@@ -42,7 +42,7 @@ class DatabaseSeeder extends Seeder
             ->create();
 
         // Generate items
-        Inventory::factory()->count(10)->create();
+        Inventory::factory()->count(100)->create();
 
         $inventories = Inventory::all();
         $years = Year::all();

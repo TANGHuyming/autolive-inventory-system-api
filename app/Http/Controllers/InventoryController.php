@@ -62,6 +62,11 @@ class InventoryController extends Controller
             "limit" => (int) ($request->input("limit") ?? 10),
             "page" => (int) ($request->input("page") ?? 1),
             "shelfId" => $request->input("shelfId"),
+            "makeId" => $request->query("make"),
+            "modelId" => $request->query("model"),
+            "yearRange" => $request->query("yearRange"),
+            // "buyPriceRange" => $request->query("buyPriceRange"),
+            // "sellPriceRange" => $request->query("sellPriceRange"),
         ];
 
         $cacheKey = buildCacheKeyFromQuery("inventories", $request->query());
@@ -69,12 +74,40 @@ class InventoryController extends Controller
         try {
             $inventories = Cache::tags(["inventories"])->remember($cacheKey, 60, function () use ($data) {
                 $query = Inventory::search($data["searchQuery"])
-                    ->when(!empty($data["shelfId"]), function ($query) use ($data) {
-                        return $query->where("shelves.id", $data["shelfId"]);
-                    })
-                    ->query(function ($query) {
+                    ->query(function ($query) use ($data) {
                         return $query
-                            ->with(['shelves.bay.warehouse', 'years.carModel.make']);
+                            ->with(['shelves.bay.warehouse', 'years.carModel.make'])
+                            ->when(!empty($data["shelfId"]), function ($query) use ($data) {
+                                return $query->where("shelves.id", $data["shelfId"]);
+                            })
+                            ->when(!empty($data["makeId"]), function ($query) use ($data) {
+                                return $query->whereHas("years.carModel.make", function ($makeQuery) use ($data) {
+                                    return $makeQuery->where("makes.id", $data["makeId"]);
+                                });
+                            })
+                            ->when(!empty($data["modelId"]), function ($query) use ($data) {
+                                return $query->whereHas("years.carModel", function ($modelQuery) use ($data) {
+                                    return $modelQuery->where("car_models.id", $data["modelId"]);
+                                });
+                            })
+                            ->when(!empty($data["yearRange"]), function ($query) use ($data) {
+                                return $query->whereHas("years", function ($yearQuery) use ($data) {
+                                    $startYear = (int) ($data["yearRange"][0] ?? 0);
+                                    $endYear = (int) ($data["yearRange"][1] ?? 0);
+                                    return $yearQuery->whereBetween("year", [$startYear, $endYear]);
+                                });
+                            })
+                            // ->when(!empty($data["buyPriceRange"]), function ($query) use ($data) {
+                            //     $minBuyPrice = (float) ($data["buyPriceRange"][0] ?? 0);
+                            //     $maxBuyPrice = (float) ($data["buyPriceRange"][1] ?? 0);
+                            //     return $query->wherePivotBetween("buying_price", [$minBuyPrice, $maxBuyPrice]);
+                            // })
+                            // ->when(!empty($data["sellPriceRange"]), function ($query) use ($data) {
+                            //     $minBuyPrice = (float) ($data["sellPriceRange"][0] ?? 0);
+                            //     $maxBuyPrice = (float) ($data["sellPriceRange"][1] ?? 0);
+                            //     return $query->wherePivotBetween("selling_price", [$minBuyPrice, $maxBuyPrice]);
+                            // })
+                        ;
                     });
 
                 $paginated = $query
@@ -128,6 +161,8 @@ class InventoryController extends Controller
                         'nameEn' => $item['nameEn'],
                         'nameKh' => $item['nameKh'] ?? null,
                         'code' => $item['code'],
+                        'buying_price' => $item['buyingPrice'],
+                        'selling_price' => $item['sellingPrice'],
                     ]);
 
                     collect($item["yearRange"])->each(function ($year) use ($item, $newItem) {
@@ -308,7 +343,6 @@ class InventoryController extends Controller
                 ]);
 
                 Cache::tags(["inventories"])->flush();
-
                 return $inventory;
             });
 
@@ -339,7 +373,6 @@ class InventoryController extends Controller
                 $inventory->shelves()->sync([]);
                 $inventory->inventoryDocuments()->delete();
 
-                config(['scout.queue' => false]);
                 $inventory->delete();
                 Cache::tags(["inventories"])->flush();
             });

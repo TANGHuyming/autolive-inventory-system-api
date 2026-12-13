@@ -29,7 +29,6 @@ class UpdateInventoryRequest extends FormRequest
             'nameKh' => ['nullable', 'string', 'max:255'],
             'make' => ['required', 'string', 'max:100'],
             'model' => ['required', 'string', 'max:100'],
-            'yearRange' => ['required', 'array', 'min:1'],
             'yearRange.*' => ['required', 'digits:4'],
             'code' => ['required', 'string', "unique:inventories,code,{$inventory->id}", 'max:50'],
             "item_image" => "nullable|file|max:5120|mimes:jpg,jpeg,png,avif",
@@ -38,6 +37,8 @@ class UpdateInventoryRequest extends FormRequest
             "bay" => "string|required|max:100",
             "warehouse" => "string|required|max:100",
             "method" => "string|in:PUT,PATCH|required",
+            "buying_price" => ['sometimes', 'numeric', 'min:0'],
+            "selling_price" => ['sometimes', 'numeric', 'min:0'],
         ];
     }
 }

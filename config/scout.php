@@ -3,6 +3,7 @@
 use App\Models\Inventory;
 use App\Models\Employee;
 use App\Models\Transaction;
+use App\Models\Warehouse;
 
 return [
 
@@ -47,10 +48,6 @@ return [
     */
 
     'queue' => env('SCOUT_QUEUE', false),
-    // 'queue' => [
-    //     'connection' => 'redis',
-    //     'queue' => 'scout',
-    // ],
 
     /*
     |--------------------------------------------------------------------------
@@ -149,16 +146,19 @@ return [
         'key' => env('MEILISEARCH_KEY'),
         'index-settings' => [
             Inventory::class => [
-                // "filterableAttributes" => ["shelves.id", "__soft_deleted"],
+                "filterableAttributes" => ["__soft_deleted"],
                 "sortableAttributes" => ["created_at", "nameEn"],
             ],
             Employee::class => [
-                // "filterableAttributes" => ["__soft_deleted"],
+                "filterableAttributes" => ["__soft_deleted"],
                 "sortableAttributes" => ["created_at", "first_name", "last_name"],
             ],
             Transaction::class => [
-                // "filterableAttributes" => ["__soft_deleted"],
+                "filterableAttributes" => ["__soft_deleted"],
                 "sortableAttributes" => ["created_at", "first_name", "last_name"],
+            ],
+            Warehouse::class => [
+                "sortableAttributes" => ["created_at"],
             ],
         ],
     ],

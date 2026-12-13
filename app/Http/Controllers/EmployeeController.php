@@ -30,6 +30,7 @@ class EmployeeController extends Controller
             "last_name" => $request->input("last_name"),
             "email" => $request->input("email"),
             "telephone" => $request->input("telephone"),
+            "role" => $request->query("role"),
         ];
 
         $cacheKey = buildCacheKeyFromQuery("employees", $request->query());
@@ -39,7 +40,12 @@ class EmployeeController extends Controller
                 $query = Employee::search($data["searchQuery"])
                     ->query(function ($query) use ($data) {
                         return $query
-                        ->with(['role']);
+                            ->with(['role'])
+                            ->when($data["role"] ?? null, function ($query) use ($data) {
+                                return $query->whereHas('role', function ($roleQuery) use ($data) {
+                                    return $roleQuery->where('name', $data["role"]);
+                                });
+                            });
                     });
 
                 $paginated = $query->latest()->paginate($data["limit"]);

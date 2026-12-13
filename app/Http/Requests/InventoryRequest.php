@@ -36,6 +36,8 @@ class InventoryRequest extends FormRequest
             "items.*.shelf" => "string|required|max:255",
             "items.*.bay" => "string|required|max:100",
             "items.*.warehouse" => "string|required|max:100",
+            "items.*.buying_price" => ['sometimes', 'numeric', 'min:0'],
+            "items.*.selling_price" => ['sometimes', 'numeric', 'min:0'],
             "method" => "string|in:POST|required",
             "limit" => "nullable|numeric|in:10,25,50,100",
         ];

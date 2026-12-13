@@ -21,6 +21,8 @@ class Inventory extends Model
         "nameEn",
         "nameKh",
         "code",
+        "buying_price",
+        "selling_price",
     ];
 
     public function transactions()

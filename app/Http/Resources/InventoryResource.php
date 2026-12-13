@@ -25,6 +25,8 @@ class InventoryResource extends JsonResource
             "shelves" => ShelfResource::collection($this->whenLoaded("shelves")),
             "transactions" => TransactionResource::collection($this->whenLoaded("transactions")),
             "item_documents" => InventoryDocumentResource::collection($this->whenLoaded("inventoryDocuments")),
+            "item_buying_price" => $this->buying_price,
+            "item_selling_price" => $this->selling_price,
         ];
     }
 }

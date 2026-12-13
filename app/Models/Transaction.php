@@ -43,7 +43,12 @@ class Transaction extends Model
 
     public function toSearchableArray()
     {
+        $this->loadMissing(['warehouse', 'employee']);
         $array = $this->toArray();
+
+        $array["warehouse"] = $this->warehouse->toArray();
+        $array["employee"] = $this->employee->toArray();
+
         return $array;
     }
 }

@@ -30,37 +30,42 @@ class WarehouseController extends Controller
             "house_number" => $request->input("house_number"),
             "limit" => $request->input("limit", $this->PAGE_SIZE),
             "page" => $request->input("page", $this->PAGE),
+            "searchQuery" => $request->query("searchQuery"),
         ];
 
         $cacheKey = buildCacheKeyFromQuery("warehouses", $request->query());
 
         try {
             $warehouses = Cache::tags(["warehouses"])->remember($cacheKey, 60, function () use ($data) {
-                $query = Warehouse::query()
-                    ->with(['bays.shelves'])
-                    ->when(!empty($data['name']), function ($query) use ($data) {
-                        return $query->where('name', 'ILIKE', $data['name']);
-                    })
-                    ->when(!empty($data['city']), function ($query) use ($data) {
-                        return $query->where('city', 'ILIKE', $data['city']);
-                    })
-                    ->when(!empty($data['district']), function ($query) use ($data) {
-                        return $query->where('district', 'ILIKE', $data['district']);
-                    })
-                    ->when(!empty($data['commune']), function ($query) use ($data) {
-                        return $query->where('commune', 'ILIKE', $data['commune']);
-                    })
-                    ->when(!empty($data['village']), function ($query) use ($data) {
-                        return $query->where('village', 'ILIKE', $data['village']);
-                    })
-                    ->when(!empty($data['street']), function ($query) use ($data) {
-                        return $query->where('street', 'ILIKE', $data['street']);
-                    })
-                    ->when(!empty($data['house_number']), function ($query) use ($data) {
-                        return $query->where('house_number', 'ILIKE', $data['house_number']);
+                $query = Warehouse::search($data["searchQuery"])
+                    ->query(function ($query) use ($data) {
+                        return $query
+                            ->with(['bays.shelves'])
+                            ->when(!empty($data['name']), function ($query) use ($data) {
+                                return $query->where('name', 'ILIKE', $data['name']);
+                            })
+                            ->when(!empty($data['city']), function ($query) use ($data) {
+                                return $query->where('city', 'ILIKE', $data['city']);
+                            })
+                            ->when(!empty($data['district']), function ($query) use ($data) {
+                                return $query->where('district', 'ILIKE', $data['district']);
+                            })
+                            ->when(!empty($data['commune']), function ($query) use ($data) {
+                                return $query->where('commune', 'ILIKE', $data['commune']);
+                            })
+                            ->when(!empty($data['village']), function ($query) use ($data) {
+                                return $query->where('village', 'ILIKE', $data['village']);
+                            })
+                            ->when(!empty($data['street']), function ($query) use ($data) {
+                                return $query->where('street', 'ILIKE', $data['street']);
+                            })
+                            ->when(!empty($data['house_number']), function ($query) use ($data) {
+                                return $query->where('house_number', 'ILIKE', $data['house_number']);
+                            });
                     });
 
                 $paginated = $query->latest()->paginate($data["limit"]);
+
                 return [
                     "success" => true,
                     "data" => WarehouseResource::collection($paginated),

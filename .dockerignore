@@ -1,0 +1,53 @@
+# Version control, CI, and Docker files
+.git
+.gitignore
+.gitattributes
+.github
+Dockerfile
+.dockerignore
+compose.yaml
+compose.*.yaml
+docker-compose*.yml
+
+# Environment files
+.env
+.env.*
+!.env.example
+
+# Dependencies (installed inside image)
+vendor
+node_modules
+
+# Local Meilisearch binary, data, and dumps
+meilisearch
+data.ms
+dumps
+
+# Graphify artifacts
+graphify-out
+
+# Runtime storage and caches
+storage/logs/*.log
+storage/framework/cache/data/*
+storage/framework/sessions/*
+storage/framework/views/*.php
+storage/app/public/*
+public/storage
+bootstrap/cache/*.php
+!bootstrap/cache/.gitignore
+
+# Tests and dev tooling
+tests
+phpunit.xml
+.php-cs-fixer.cache
+.php-cs-fixer.dist.php
+.editorconfig
+.prettierignore
+.prettierrc
+eslint.config.js
+tsconfig.json
+components.json
+tailwind.config.js
+vite.config.ts
+package.json
+package-lock.json

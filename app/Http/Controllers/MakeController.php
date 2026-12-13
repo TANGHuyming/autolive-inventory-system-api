@@ -27,7 +27,7 @@ class MakeController extends Controller
         } catch (\Throwable $error) {
             return response()->json([
                 "success" => false,
-                "data" => error->getMessage(),
+                "data" => $error->getMessage(),
                 "message" => 'Internal server error',
             ]);
         }

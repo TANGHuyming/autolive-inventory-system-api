@@ -17,6 +17,7 @@ class CarModelResource extends JsonResource
     public function toArray(Request $request): array
     {
         return [
+            "car_model_id" => $this->id,
             "car_model_name" => $this->name,
             "make" => new MakeResource($this->whenLoaded("make")),
             "years" => YearResource::collection($this->whenLoaded("years")),

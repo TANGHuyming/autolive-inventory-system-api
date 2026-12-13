@@ -6,10 +6,12 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use App\Models\Transaction;
 use App\Models\Bay;
+use Laravel\Scout\Searchable;
 
 class Warehouse extends Model
 {
     use HasFactory;
+    use Searchable;
 
     protected $touches = ["bays"];
 
@@ -23,5 +25,16 @@ class Warehouse extends Model
     public function bays()
     {
         return $this->hasMany(Bay::class);
+    }
+
+    public function searchableAs()
+    {
+        return 'warehouses';
+    }
+
+    public function toSearchableArray()
+    {
+        $array = $this->toArray();
+        return $array;
     }
 }

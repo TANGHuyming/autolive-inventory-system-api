@@ -12,7 +12,8 @@ use App\Models\Employee;
 use App\Models\EmployeeDocument;
 use App\Http\Requests\EmployeeRequest;
 use Illuminate\Support\Facades\Auth;
-use RyanChandler\LaravelCloudflareTurnstile\Rules\Turnstile;
+
+// use RyanChandler\LaravelCloudflareTurnstile\Rules\Turnstile;
 
 class AuthController extends Controller
 {
@@ -21,7 +22,7 @@ class AuthController extends Controller
     {
         try {
             $validated = $request->validate([
-                "cf_turnstile_response" => ["required", new Turnstile()],
+                // "cf_turnstile_response" => ["required", new Turnstile()],
                 "email" => "email|required|string",
                 "password" => "string|required",
             ]);

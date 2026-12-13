@@ -15,6 +15,8 @@ return new class extends Migration {
             $table->string("nameEn");
             $table->string("nameKh")->nullable();
             $table->string("code")->unique();
+            $table->float("buying_price")->nullable();
+            $table->float("selling_price")->nullable();
             $table->timestamps();
             $table->softDeletes();
         });
