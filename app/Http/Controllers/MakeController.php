@@ -2,22 +2,20 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
-use App\Models\Make;
 use App\Http\Resources\MakeResource;
+use App\Services\MakeService;
+use Illuminate\Http\Request;
 
 class MakeController extends Controller
 {
-    private $PAGE_SIZE = 10;
+    public function __construct(private readonly MakeService $makeService)
+    {
+    }
 
     public function index(Request $request)
     {
         try {
-            $pageSize = $request->input('page_size', $this->PAGE_SIZE);
-            $query = Make::query()
-            ->with(['carModels.years']);
-
-            $makes = $query->orderBy('name', 'ASC')->get();
+            $makes = $this->makeService->list();
 
             return response()->json([
                 "success" => true,

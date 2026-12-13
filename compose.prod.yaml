@@ -50,12 +50,7 @@ services:
 
     migrate:
         <<: *app-prod
-        command:
-            [
-                'sh',
-                '-c',
-                'php artisan migrate --force && php artisan scout:sync-index-settings && php artisan scout:import "App\\Models\\Inventory" && php artisan scout:import "App\\Models\\Employee" && php artisan scout:import "App\\Models\\Transaction" && php artisan scout:import "App\\Models\\Warehouse"',
-            ]
+        command: ['sh', '-c', 'php artisan migrate --force && php artisan scout:sync-index-settings']
         depends_on:
             postgres:
                 condition: service_healthy

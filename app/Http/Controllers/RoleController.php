@@ -2,32 +2,28 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
 use App\Http\Requests\RoleRequest;
-use App\Models\Role;
 use App\Http\Resources\RoleResource;
+use App\Models\Role;
+use App\Services\RoleService;
+use Illuminate\Http\Request;
 
 class RoleController extends Controller
 {
+    public function __construct(private readonly RoleService $roleService)
+    {
+    }
+
     /**
      * Display a listing of the resource.
      */
     public function index(Request $request)
     {
-        //
-        $data = [
-            "name" => $request->input("name"),
-        ];
-
-        $roles = Role::query()
-            ->with(["employees"])
-            ->when($data["name"], function ($q) use ($data) {
-                return $q->where("name", "ILIKE", "%{$data['name']}%");
-            });
+        $roles = $this->roleService->list($request->input("name"));
 
         return response()->json([
             "success" => true,
-            "data" => RoleResource::collection($roles->get()),
+            "data" => RoleResource::collection($roles),
             "message" => "Roles retrieved successfully",
         ]);
     }
@@ -37,10 +33,7 @@ class RoleController extends Controller
      */
     public function store(RoleRequest $request)
     {
-        //
-        $validated = $request->validated();
-
-        $newRole = Role::create($validated);
+        $newRole = $this->roleService->create($request->validated());
 
         return response()->json([
             "success" => true,
@@ -54,7 +47,6 @@ class RoleController extends Controller
      */
     public function show(Role $role)
     {
-        //
         return response()->json([
             "success" => true,
             "data" => new RoleResource($role),
@@ -67,10 +59,7 @@ class RoleController extends Controller
      */
     public function update(RoleRequest $request, Role $role)
     {
-        //
-        $validated = $request->validated();
-
-        $role->update($validated);
+        $this->roleService->update($role, $request->validated());
 
         return response()->noContent();
     }
@@ -80,8 +69,7 @@ class RoleController extends Controller
      */
     public function destroy(Role $role)
     {
-        //
-        $role->delete();
+        $this->roleService->delete($role);
 
         return response()->noContent();
     }

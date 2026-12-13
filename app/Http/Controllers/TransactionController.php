@@ -2,22 +2,20 @@
 
 namespace App\Http\Controllers;
 
-use App\Http\Requests\CreateTransactionRequest;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Mail;
-use Illuminate\Support\Facades\Cache;
-use App\Mail\TransactionMade;
-use RuntimeException;
-use App\Http\Resources\TransactionResource;
-use Illuminate\Http\Request;
 use App\Http\Requests\TransactionRequest;
+use App\Http\Resources\TransactionResource;
 use App\Models\Transaction;
-use App\Models\Inventory;
+use App\Services\TransactionService;
+use Illuminate\Http\Request;
 
 class TransactionController extends Controller
 {
     private $PAGE = 1;
     private $PAGE_SIZE = 10;
+
+    public function __construct(private readonly TransactionService $transactionService)
+    {
+    }
 
     /**
      * Display a listing of the resource.
@@ -37,30 +35,7 @@ class TransactionController extends Controller
         $cacheKey = buildCacheKeyFromQuery("transactions", $request->query());
 
         try {
-            $transactions = Cache::tags(["transactions"])->remember($cacheKey, 60, function () use ($data) {
-                $query = Transaction::search($data["searchQuery"])
-                    ->query(function ($query) use ($data) {
-                        return $query
-                            ->with(['inventories', 'employee', 'warehouse'])
-                            ->when($data["transaction_date"], function ($q, $v) {
-                                return $q->whereBetween("transaction_date", [$v, now()]);
-                            });
-                    });
-
-                $paginated = $query->latest()->paginate($data["limit"]);
-                return [
-                    "success" => true,
-                    "data" => TransactionResource::collection($paginated),
-                    "meta" => [
-                        'pagination' => [
-                            "total_pages" => $paginated->lastPage(),
-                            "current_page" => $paginated->currentPage(),
-                            "limit" => $paginated->perPage(),
-                        ],
-                    ],
-                    "message" => "Transactions retrieved successfully",
-                ];
-            });
+            $transactions = $this->transactionService->list($data, $cacheKey, $this->PAGE_SIZE);
 
             return response()->json($transactions);
         } catch (\Throwable $error) {
@@ -77,55 +52,12 @@ class TransactionController extends Controller
      */
     public function store(TransactionRequest $request)
     {
-        //
-        $validated = $request->validated();
-
         try {
-            $createdTransaction = DB::transaction(function () use ($validated, $request) {
-                $syncData = [];
-
-                foreach (collect($validated["items"])->all() as $transactedItem) {
-                    // check the availability of each item
-                    $item = Inventory::where("id", $transactedItem["inventory_id"])->first();
-
-                    if (!$item) {
-                        throw new \Exception("Item does not exist");
-                    }
-
-                    $shelf = $item->shelves()->first();
-                    $stock_quantity = $shelf->pivot->stock_quantity;
-
-                    if ($stock_quantity < $transactedItem["quantity"]) {
-                        throw new \Exception("Quantity is greater than the available stock");
-                    }
-
-                    $syncData[$item->id] = ["quantity" => $transactedItem["quantity"]];
-                    $item->shelves()->sync([$shelf->id => ["stock_quantity" => $stock_quantity - $transactedItem["quantity"]]]);
-                };
-
-                $transaction = Transaction::create(collect($validated)->all());
-                $transaction->inventories()->sync($syncData);
-
-                // Testing for now. Can't be put to production unless I buy a domain
-                $recipients = [
-                    [$request->user()],
-                ];
-
-                foreach ($recipients as $recipient) {
-                    Mail::to($recipient)->send(new TransactionMade($transaction));
-                }
-
-                Cache::tags(["transactions"])->flush();
-
-                return $transaction;
-            });
-
-            $createdTransaction->load(['inventories', 'warehouse', 'employee']);
-            $createdTransaction = new TransactionResource($createdTransaction);
+            $createdTransaction = $this->transactionService->create($request->validated(), $request->user());
 
             return response()->json([
                 "success" => true,
-                "data" => $createdTransaction,
+                "data" => new TransactionResource($createdTransaction),
                 "message" => "Transaction processed successfully",
             ]);
         } catch (\Throwable $error) {
@@ -142,15 +74,9 @@ class TransactionController extends Controller
      */
     public function show(Transaction $transaction, Request $request)
     {
-        $data = [
-            "page" => $request->input("page", $this->PAGE),
-            "pageSize" => $request->input("pageSize", $this->PAGE_SIZE),
-        ];
-
-        $pageOffset = ($data["page"] - 1) * $data["pageSize"];
-
         try {
-            $transaction = $transaction->load(['inventories', 'warehouse.bays.shelves', 'employee']);
+            $transaction = $this->transactionService->show($transaction);
+
             return response()->json([
                 "success" => true,
                 "data" => new TransactionResource($transaction),
@@ -168,14 +94,7 @@ class TransactionController extends Controller
     public function summary()
     {
         try {
-            $cacheKey = buildCacheKeyFromQuery("transactions_summary", []);
-            $summary = Cache::tags(["transactions"])->remember($cacheKey, 60, function () {
-                $transaction = fn() => Transaction::query();
-                $summary = [
-                    "total_count" => $transaction()->count(),
-                ];
-                return $summary;
-            });
+            $summary = $this->transactionService->summary();
 
             return response()->json([
                 "success" => true,
